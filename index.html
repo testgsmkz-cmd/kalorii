@@ -2,79 +2,74 @@
 <html lang="bg">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Калориен & Биометричен Асистент</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AI Калориен Асистент</title>
 <style>
-body { font-family: -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; padding: 14px; margin: 0; }
-.wrap { max-width: 980px; margin: 0 auto; }
-.grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; }
-.box { background: #fff; padding: 18px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
-.ai-box { background: linear-gradient(135deg, #eff6ff, #f5f3ff); border: 1px solid #c7d2fe; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: #1d4ed8; color: #fff; padding: 15px; border-radius: 14px; margin-bottom: 16px; text-align: center; }
-.num { font-size: 22px; font-weight: 800; }
-.chart-grid { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: center; }
-.donut-wrap { position: relative; width: 160px; height: 160px; margin: 0 auto; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; padding: 12px; margin: 0; }
+.wrap { max-width: 960px; margin: 0 auto; }
+.box { background: #fff; padding: 16px; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 14px; }
+.ai-box { background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); border: 1px solid #c7d2fe; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; padding: 14px 10px; border-radius: 16px; margin-bottom: 14px; text-align: center; }
+.num { font-size: 20px; font-weight: 800; }
+.slbl { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+.chart-grid { display: grid; grid-template-columns: 175px 1fr; gap: 18px; align-items: center; }
+.donut-wrap { position: relative; width: 145px; height: 145px; margin: 0 auto; }
 .donut { width: 100%; height: 100%; border-radius: 50%; background: #cbd5e1; }
-.donut-hole { position: absolute; top: 25px; left: 25px; width: 110px; height: 110px; background: #fff; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.donut-hole { position: absolute; top: 22px; left: 22px; width: 101px; height: 101px; background: #fff; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .prog-row { margin-bottom: 8px; }
-.prog-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.prog-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
 .prog-bg { background: #e2e8f0; height: 8px; border-radius: 99px; overflow: hidden; }
-.prog-fill { height: 100%; border-radius: 99px; }
-label { display: block; margin-top: 8px; font-size: 12px; font-weight: 700; }
-input, select, textarea, button { width: 100%; padding: 9px; margin-top: 4px; border-radius: 8px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 14px; }
-button { background: #2563eb; color: #fff; border: none; font-weight: 700; cursor: pointer; margin-top: 10px; }
-button.ai-btn { background: linear-gradient(90deg, #4f46e5, #7c3aed); font-size: 15px; }
+.prog-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+label { display: block; margin-top: 10px; font-size: 12px; font-weight: 700; color: #334155; }
+input, select, textarea { width: 100%; padding: 11px 12px; margin-top: 4px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 16px; font-family: inherit; background: #fff; }
+button { width: 100%; min-height: 46px; padding: 11px 14px; margin-top: 10px; border-radius: 11px; border: none; background: #2563eb; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+button:active { transform: scale(0.98); }
+button.ai-btn { background: linear-gradient(90deg, #4f46e5, #7c3aed); }
+button.sec-btn { background: #e0e7ff; color: #3730a3; }
 button.teal { background: #0d9488; }
 .row2 { display: flex; gap: 10px; } .row2 > div { flex: 1; }
 .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.bio-res { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #f0fdfa; border: 1px solid #99f6e4; padding: 12px; border-radius: 10px; margin-top: 12px; text-align: center; }
-.bio-val { font-size: 16px; font-weight: 800; color: #0f766e; }
+.grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; }
+.acc-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+.bio-res { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #f0fdfa; border: 1px solid #99f6e4; padding: 10px; border-radius: 10px; margin-top: 12px; text-align: center; }
+.bio-val { font-size: 14px; font-weight: 800; color: #0f766e; }
 .bio-lbl { font-size: 11px; color: #475569; }
-.meal-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-.meal-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.meal-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.meal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-weight: 700; font-size: 15px; }
 .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .bdg { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; background: #e2e8f0; }
-@media (max-width: 768px) { .grid, .chart-grid { grid-template-columns: 1fr; } .stats, .row4, .bio-res { grid-template-columns: 1fr 1fr; } .row2 { flex-direction: column; } }
+@media (max-width: 768px) {
+  body { padding: 10px; }
+  .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid, .chart-grid { grid-template-columns: 1fr; }
+  .row4, .bio-res { grid-template-columns: 1fr 1fr; }
+  .row2 { flex-direction: column; gap: 4px; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h2>🥗 AI Калориен & Биометричен Асистент</h2>
+  <h2 style="margin: 2px 0 12px 0; font-size: 20px;">🥗 AI Калориен Асистент</h2>
   <div class="stats">
-    <div><div class="num" id="sTarget">2000</div>Дневна цел</div>
-    <div><div class="num" id="sIn">0</div>Приети ккал</div>
-    <div><div class="num" id="sBurn">0</div>Изгорени</div>
-    <div><div class="num" id="sBal">0</div>Нетен баланс</div>
+    <div><div class="num" id="sTarget">2000</div><div class="slbl">Дневна цел</div></div>
+    <div><div class="num" id="sIn">0</div><div class="slbl">Приети ккал</div></div>
+    <div><div class="num" id="sBurn">0</div><div class="slbl">Изгорени</div></div>
+    <div><div class="num" id="sBal">0</div><div class="slbl">Нетен баланс</div></div>
   </div>
 
-  <!-- НОВ БИОМЕТРИЧЕН КАЛКУЛАТОР (ИТМ, МАЗНИНИ, ОБИКОЛКИ И ЦЕЛИ) -->
-  <div class="box">
-    <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="var b=document.getElementById('bioBody');b.style.display=b.style.display==='none'?'block':'none';">
-      <h3 style="margin:0;">📏 Моят профил, ИТМ & Персонални цели (Натисни за отваряне/скриване)</h3>
-      <span style="font-size:12px;color:#2563eb;font-weight:bold;">▼ Настройки</span>
+  <!-- 1-TAP AI КАЛКУЛАТОР НАЙ-ОТГОРЕ ЗА ТЕЛЕФОН -->
+  <div class="box ai-box">
+    <h3 style="margin:0 0 6px 0; font-size:16px;">🤖 Какво хапна? (Опиши с грамаж)</h3>
+    <textarea id="aiPrompt" rows="2" placeholder="Напр: 250 г боб с кисело зеле, 1 филия хляб и 1 вафла"></textarea>
+    <div class="row2">
+      <div><button class="ai-btn" onclick="askAI(true)">⚡ Изчисли и добави веднага</button></div>
+      <div><button class="sec-btn" onclick="askAI(false)">🔍 Само пресметни</button></div>
     </div>
-    <div id="bioBody" style="margin-top:10px;">
-      <div class="row4">
-        <div><label>Цел:</label><select id="pGoal"><option value="lose">📉 Отслабване</option><option value="maintain" selected>⚖️ Задържане</option><option value="gain">📈 Покачване</option></select></div>
-        <div><label>Пол:</label><select id="pSex"><option value="m">Мъж</option><option value="f">Жена</option></select></div>
-        <div><label>Възраст (г.):</label><input type="number" id="pAge" value="38"></div>
-        <div><label>Активност:</label><select id="pAct"><option value="1.2">Заседнал начин</option><option value="1.375" selected>Лека (1-3 трен.)</option><option value="1.55">Умерена (3-5 трен.)</option><option value="1.725">Висока (ежедневна)</option></select></div>
-      </div>
-      <div class="row4">
-        <div><label>Ръст (см):</label><input type="number" id="pHeight" value="178"></div>
-        <div><label>Тегло (кг):</label><input type="number" id="pWeight" value="82" step="any"></div>
-        <div><label>Врат / Шия (см):</label><input type="number" id="pNeck" value="39" step="any"></div>
-        <div><label>Талия (см):</label><input type="number" id="pWaist" value="88" step="any"></div>
-      </div>
-      <div class="row4">
-        <div><label>Ханш (см):</label><input type="number" id="pHip" value="98" step="any"></div>
-        <div><label>Китка (см):</label><input type="number" id="pWrist" value="17.5" step="any"></div>
-        <div style="grid-column: span 2; display:flex; align-items:flex-end;"><button class="teal" onclick="calcBio()">🔄 Изчисли ИТМ и обнови дневните цели</button></div>
-      </div>
-      <div class="bio-res" id="bioOut"></div>
-    </div>
+    <div id="aiRes" style="margin-top:10px;font-size:13px;color:#312e81;font-weight:700;line-height:1.4;"></div>
   </div>
 
+  <!-- КРЪГОВА ДИАГРАМА + 7 ПРОГРЕС БАРА -->
   <div class="box">
     <div class="chart-grid">
       <div>
@@ -85,50 +80,84 @@ button.teal { background: #0d9488; }
     </div>
   </div>
 
-  <div class="box ai-box">
-    <h3 style="margin-top:0;">🤖 Опиши какво и колко грама изяде</h3>
-    <textarea id="aiPrompt" rows="2" placeholder="Напр: 1 филия с масло Президент и 50 г сирене Елена"></textarea>
-    <button class="ai-btn" onclick="askAI()">✨ Изчисли с AI и попълни</button>
-    <div id="aiRes" style="margin-top:10px;font-size:13px;color:#312e81;font-weight:700;"></div>
-  </div>
-
-  <div class="grid">
-    <div class="box">
-      <h3 style="margin-top:0;">🍲 Детайли & Готова база</h3>
-      <select id="selMeal" onchange="pickMeal()"></select>
-      <div class="row2">
-        <div><label>Име:</label><input type="text" id="mName"></div>
-        <div><label>Калории:</label><input type="number" id="mCal" value="0"></div>
-      </div>
-      <div class="row4">
-        <div><label>Протеин (г):</label><input type="number" id="mProt" value="0" step="any"></div>
-        <div><label>Въглех. (г):</label><input type="number" id="mCarbs" value="0" step="any"></div>
-        <div><label>Мазнини (г):</label><input type="number" id="mFat" value="0" step="any"></div>
-        <div><label>Насит. (г):</label><input type="number" id="mSat" value="0" step="any"></div>
-      </div>
-      <div class="row4">
-        <div><label>Фибри (г):</label><input type="number" id="mFib" value="0" step="any"></div>
-        <div><label>Захари (г):</label><input type="number" id="mSug" value="0" step="any"></div>
-        <div><label>Сол (г):</label><input type="number" id="mSalt" value="0" step="any"></div>
-        <div><label>Грамаж/Бр:</label><input type="number" id="mQty" value="1" step="any"></div>
-      </div>
-      <div class="row2">
-        <div><label>Мярка:</label><select id="mUnit"><option value="1">Порции / Броя</option><option value="100">Грамове (база 100г)</option><option value="350">Грамове (база 350г)</option></select></div>
-        <div style="display:flex;align-items:flex-end;"><button onclick="saveMeal()">+ Добави в дневника</button></div>
-      </div>
-    </div>
-    <div class="box">
-      <h3 style="margin-top:0;">📱 HUAWEI Здраве</h3>
-      <input type="file" accept=".xml" onchange="readXml(this)">
-      <p id="msg" style="font-size:12px;color:#15803d;font-weight:bold;"></p>
-      <label>Ръчно изгорени ккал:</label><input type="number" id="bIn" placeholder="450">
-      <button style="background:#475569;" onclick="burn=Number(document.getElementById('bIn').value)||0;draw();">Запази изгорени</button>
-    </div>
-  </div>
-
+  <!-- ВИЗУАЛЕН ДНЕВНИК -->
   <div class="box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;">📋 Дневник за днес</h3><button style="background:#dc2626;width:auto;margin:0;padding:6px 12px;" onclick="if(confirm('Нов ден?')){list=new Array();burn=0;draw();}">Изчисти</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0; font-size:16px;">📋 Дневник за днес</h3>
+      <button style="background:#fee2e2;color:#dc2626;width:auto;min-height:34px;margin:0;padding:5px 12px;font-size:13px;" onclick="if(confirm('Нов ден?')){list=new Array();burn=0;draw();}">Изчисти</button>
+    </div>
     <div id="cardsList"></div>
+  </div>
+
+  <!-- СГЪВАЕМ БИОМЕТРИЧЕН ПРОФИЛ -->
+  <div class="box">
+    <div class="acc-head" onclick="toggleBox('bioBody')">
+      <h3 style="margin:0; font-size:15px;">📏 Профил, ИТМ & Персонални цели</h3>
+      <span style="font-size:13px;color:#2563eb;font-weight:bold;">Отвори / Скрий ▼</span>
+    </div>
+    <div id="bioBody" style="display:none; margin-top:10px;">
+      <div class="row4">
+        <div><label>Цел:</label><select id="pGoal"><option value="lose">📉 Отслабване</option><option value="maintain" selected>⚖️ Задържане</option><option value="gain">📈 Покачване</option></select></div>
+        <div><label>Пол:</label><select id="pSex"><option value="m">Мъж</option><option value="f">Жена</option></select></div>
+        <div><label>Възраст:</label><input type="number" id="pAge" value="38"></div>
+        <div><label>Активност:</label><select id="pAct"><option value="1.2">Заседнал</option><option value="1.375" selected>Лека (1-3 тр.)</option><option value="1.55">Умерена (3-5 тр.)</option><option value="1.725">Висока</option></select></div>
+      </div>
+      <div class="row4">
+        <div><label>Ръст (см):</label><input type="number" id="pHeight" value="178"></div>
+        <div><label>Тегло (кг):</label><input type="number" id="pWeight" value="82" step="any"></div>
+        <div><label>Врат (см):</label><input type="number" id="pNeck" value="39" step="any"></div>
+        <div><label>Талия (см):</label><input type="number" id="pWaist" value="88" step="any"></div>
+      </div>
+      <div class="row4">
+        <div><label>Ханш (см):</label><input type="number" id="pHip" value="98" step="any"></div>
+        <div><label>Китка (см):</label><input type="number" id="pWrist" value="17.5" step="any"></div>
+        <div style="grid-column: span 2; display:flex; align-items:flex-end;"><button class="teal" onclick="calcBio()">🔄 Изчисли ИТМ и обнови целите</button></div>
+      </div>
+      <div class="bio-res" id="bioOut"></div>
+    </div>
+  </div>
+
+  <!-- СГЪВАЕМО РЪЧНО ВЪВЕЖДАНЕ & HUAWEI XML -->
+  <div class="box">
+    <div class="acc-head" onclick="toggleBox('manualBody')">
+      <h3 style="margin:0; font-size:15px;">⚙️ Готова база, Ръчни макроси & Huawei XML</h3>
+      <span style="font-size:13px;color:#2563eb;font-weight:bold;">Отвори / Скрий ▼</span>
+    </div>
+    <div id="manualBody" style="display:none; margin-top:10px;">
+      <div class="grid">
+        <div>
+          <select id="selMeal" onchange="pickMeal()"></select>
+          <div class="row2">
+            <div><label>Име:</label><input type="text" id="mName"></div>
+            <div><label>Калории:</label><input type="number" id="mCal" value="0"></div>
+          </div>
+          <div class="row4">
+            <div><label>Протеин:</label><input type="number" id="mProt" value="0" step="any"></div>
+            <div><label>Въглех.:</label><input type="number" id="mCarbs" value="0" step="any"></div>
+            <div><label>Мазнини:</label><input type="number" id="mFat" value="0" step="any"></div>
+            <div><label>Насит.:</label><input type="number" id="mSat" value="0" step="any"></div>
+          </div>
+          <div class="row4">
+            <div><label>Фибри:</label><input type="number" id="mFib" value="0" step="any"></div>
+            <div><label>Захари:</label><input type="number" id="mSug" value="0" step="any"></div>
+            <div><label>Сол:</label><input type="number" id="mSalt" value="0" step="any"></div>
+            <div><label>Грамаж/Бр:</label><input type="number" id="mQty" value="1" step="any"></div>
+          </div>
+          <div class="row2">
+            <div><label>Мярка:</label><select id="mUnit"><option value="1">Порции / Броя</option><option value="100">Грамове (база 100г)</option><option value="350">Грамове (база 350г)</option></select></div>
+            <div style="display:flex;align-items:flex-end;"><button onclick="saveMeal()">+ Добави в дневника</button></div>
+          </div>
+        </div>
+        <div>
+          <label>📱 Качи posledni.xml от Huawei Здраве:</label>
+          <input type="file" accept=".xml" onchange="readXml(this)">
+          <p id="msg" style="font-size:12px;color:#15803d;font-weight:bold;"></p>
+          <label>Или въведи изгорени ккал ръчно:</label>
+          <input type="number" id="bIn" placeholder="450">
+          <button style="background:#475569;" onclick="burn=Number(document.getElementById('bIn').value)||0;draw();">Запази изгорени</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 <script>
@@ -137,6 +166,8 @@ var rawDb = "Бял боб със зеле (350г)|420;Миш-маш (300г)|380
 var db = rawDb.split(';').map(function(s){ var p=s.split('|'); return {n:p.shift(), c:Number(p.shift())}; });
 var list = JSON.parse(localStorage.getItem('m_list') || '[]'), burn = Number(localStorage.getItem('m_burn') || '0');
 var targets = { kcal: 2000, p: 120, cb: 220, ft: 70, sat: 22, fb: 30, sg: 50, sl: 5 };
+
+function toggleBox(id) { var el = document.getElementById(id); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
 
 var savedProf = JSON.parse(localStorage.getItem('bio_prof') || 'null');
 if (savedProf) {
@@ -164,7 +195,7 @@ function calcBio() {
   var lbm = w * (1 - bf / 100);
   var frame = sex === 'm' ? (wrist < 16.5 ? 'Дребна' : (wrist <= 19 ? 'Средна' : 'Едра')) : (wrist < 15.2 ? 'Дребна' : (wrist <= 16.5 ? 'Средна' : 'Едра'));
   var whr = (waist / h).toFixed(2);
-  var whrTxt = whr < 0.5 ? 'Здравословно (<0.50)' : (whr < 0.58 ? 'Повишен риск' : 'Висок риск');
+  var whrTxt = whr < 0.5 ? 'Здравословно' : (whr < 0.58 ? 'Повишен риск' : 'Висок риск');
 
   var bmr = bf > 4 ? (370 + 21.6 * lbm) : (10 * w + 6.25 * h - 5 * age + (sex === 'm' ? 5 : -161));
   var tdee = Math.round(bmr * act);
@@ -180,18 +211,18 @@ function calcBio() {
   targets = { kcal: tKcal, p: tProt, cb: tCarbs, ft: tFat, sat: tSat, fb: tFib, sg: tSug, sl: 5 };
   document.getElementById('sTarget').innerText = tKcal;
   document.getElementById('bioOut').innerHTML =
-    '<div><div class="bio-val">' + bmi.toFixed(1) + ' (' + bmiTxt + ')</div><div class="bio-lbl">ИТМ (BMI)</div></div>' +
-    '<div><div class="bio-val">' + bf.toFixed(1) + '% / ' + lbm.toFixed(1) + ' кг</div><div class="bio-lbl">Мазнини / Мускулна маса</div></div>' +
-    '<div><div class="bio-val">' + frame + ' (' + wrist + ' см)</div><div class="bio-lbl">Костна структура</div></div>' +
-    '<div><div class="bio-val">' + whr + ' (' + whrTxt + ')</div><div class="bio-lbl">Талия / Ръст</div></div>';
+    '\x3cdiv>\x3cdiv class="bio-val">' + bmi.toFixed(1) + ' (' + bmiTxt + ')\x3c/div>\x3cdiv class="bio-lbl">ИТМ (BMI)\x3c/div>\x3c/div>' +
+    '\x3cdiv>\x3cdiv class="bio-val">' + bf.toFixed(1) + '% / ' + lbm.toFixed(1) + ' кг\x3c/div>\x3cdiv class="bio-lbl">Мазнини / Мускули\x3c/div>\x3c/div>' +
+    '\x3cdiv>\x3cdiv class="bio-val">' + frame + ' (' + wrist + ' см)\x3c/div>\x3cdiv class="bio-lbl">Костна структура\x3c/div>\x3c/div>' +
+    '\x3cdiv>\x3cdiv class="bio-val">' + whr + ' (' + whrTxt + ')\x3c/div>\x3cdiv class="bio-lbl">Талия / Ръст\x3c/div>\x3c/div>';
   draw();
 }
 
 var sel = document.getElementById('selMeal');
-sel.innerHTML = '<option value="">-- Избери от бързата база --</option>' + db.map(function(x,i){ return '<option value="'+i+'">'+x.n+' ('+x.c+' ккал)</option>'; }).join('');
+sel.innerHTML = '\x3coption value="">-- Избери от бързата база --\x3c/option>' + db.map(function(x,i){ return '\x3coption value="'+i+'">'+x.n+' ('+x.c+' ккал)\x3c/option>'; }).join('');
 function pickMeal() { var v = document.getElementById('selMeal').value; if(v==='') return; var it = db.slice(Number(v), Number(v)+1).pop(); document.getElementById('mName').value = it.n; document.getElementById('mCal').value = it.c; document.getElementById('mUnit').value = '1'; document.getElementById('mQty').value = '1'; }
 
-function askAI() {
+function askAI(autoAdd) {
   var text = document.getElementById('aiPrompt').value.trim(), res = document.getElementById('aiRes');
   if (!text) return alert('Въведете описание на храната!');
   res.innerText = '⏳ AI пресмята храната...';
@@ -214,7 +245,14 @@ function askAI() {
     document.getElementById('mFat').value = parseFloat(p.shift())||0; document.getElementById('mSat').value = parseFloat(p.shift())||0;
     document.getElementById('mFib').value = parseFloat(p.shift())||0; document.getElementById('mSug').value = parseFloat(p.shift())||0;
     document.getElementById('mSalt').value = parseFloat(p.shift())||0; document.getElementById('mUnit').value = '1'; document.getElementById('mQty').value = '1';
-    res.innerText = '✅ ' + name + ' = ' + kcal + ' ккал (' + (p.join(' ')||'') + ')';
+    if (autoAdd) {
+      saveMeal();
+      document.getElementById('aiPrompt').value = '';
+      res.innerText = '✅ Добавено: ' + name + ' (' + kcal + ' ккал)';
+    } else {
+      document.getElementById('manualBody').style.display = 'block';
+      res.innerText = '✅ ' + name + ' = ' + kcal + ' ккал (' + (p.join(' ')||'') + ')';
+    }
   }).catch(function(){ res.innerText = '❌ Грешка при връзка.'; });
 }
 
@@ -241,15 +279,17 @@ function draw() {
   list.forEach(function(it){
     tot+=(it.c||0); sp+=(it.p||0); scb+=(it.cb||0); sft+=(it.ft||0); ssat+=(it.sat||0); sfb+=(it.fb||0); ssg+=(it.sg||0); ssl+=(it.sl||0);
 
-    html += '\x3cdiv class="meal-card">\x3cdiv class="meal-top">\x3cspan>' + it.n + '\x3c/span>\x3cdiv>\x3cspan style="background:#dbeafe;color:#1e40af;padding:3px 9px;border-radius:99px;margin-right:8px;">' + (it.c||0) + ' ккал\x3c/span>\x3cbutton style="background:#fee2e2;color:#dc2626;width:auto;margin:0;padding:3px 8px;" onclick="list=list.filter(function(x){return x.id!==' + it.id + '});draw();">✕\x3c/button>\x3c/div>\x3c/div>\x3cdiv class="badges">\x3cspan class="bdg" style="background:#dcfce7;color:#166534;">🥩 П: ' + (it.p||0) + 'г\x3c/span>\x3cspan class="bdg" style="background:#fef3c7;color:#92400e;">🍞 В: ' + (it.cb||0) + 'г\x3c/span>\x3cspan class="bdg" style="background:#fee2e2;color:#991b1b;">🥑 М: ' + (it.ft||0) + 'г\x3c/span>\x3cspan class="bdg" style="background:#ffedd5;color:#9a3412;">🧈 Нас: ' + (it.sat||0) + 'г\x3c/span>\x3cspan class="bdg" style="background:#e0f2fe;color:#075985;">🥦 Фиб: ' + (it.fb||0) + 'г\x3c/span>\x3cspan class="bdg" style="background:#fce7f3;color:#9d174d;">🍬 Зах: ' + (it.sg||0) + 'г\x3c/span>\x3cspan class="bdg">🧂 Сол: ' + (it.sl||0) + 'г\x3c/span>\x3c/div>\x3c/div>';
+    var c = document.createElement('div'); c.className = 'meal-card';
+    c.innerHTML = '<div class="meal-top"><span>' + it.n + '</span><div style="display:flex;align-items:center;flex-shrink:0;"><span style="background:#dbeafe;color:#1e40af;padding:3px 9px;border-radius:99px;margin-right:6px;font-size:13px;">' + (it.c||0) + ' ккал</span><button style="background:#fee2e2;color:#dc2626;width:auto;min-height:30px;margin:0;padding:3px 9px;font-size:12px;" onclick="list=list.filter(function(x){return x.id!==' + it.id + '});draw();">✕</button></div></div><div class="badges"><span class="bdg" style="background:#dcfce7;color:#166534;">🥩 П: ' + (it.p||0) + 'г</span><span class="bdg" style="background:#fef3c7;color:#92400e;">🍞 В: ' + (it.cb||0) + 'г</span><span class="bdg" style="background:#fee2e2;color:#991b1b;">🥑 М: ' + (it.ft||0) + 'г</span><span class="bdg" style="background:#ffedd5;color:#9a3412;">🧈 Нас: ' + (it.sat||0) + 'г</span><span class="bdg" style="background:#e0f2fe;color:#075985;">🥦 Фиб: ' + (it.fb||0) + 'г</span><span class="bdg" style="background:#fce7f3;color:#9d174d;">🍬 Зах: ' + (it.sg||0) + 'г</span><span class="bdg">🧂 Сол: ' + (it.sl||0) + 'г</span></div>';
+    document.getElementById('cardsList').appendChild(c);
   });
-  document.getElementById('cardsList').innerHTML = html || '\x3cdiv style="text-align:center;color:#94a3b8;padding:15px;">Няма записи за днес.\x3c/div>';
+  if (!list.length) document.getElementById('cardsList').innerHTML = '<div style="text-align:center;color:#94a3b8;padding:15px;">Няма записи за днес.</div>';
   document.getElementById('sIn').innerText = tot; document.getElementById('sBurn').innerText = burn; document.getElementById('sBal').innerText = tot - burn;
   var tg = sp + scb + sft, pEnd = tg ? Math.round(sp/tg*100) : 0, cEnd = tg ? pEnd + Math.round(scb/tg*100) : 0;
   document.getElementById('macroDonut').style.background = tg ? 'conic-gradient(#16a34a 0% ' + pEnd + '%, #f59e0b ' + pEnd + '% ' + cEnd + '%, #ef4444 ' + cEnd + '% 100%)' : '#cbd5e1';
   document.getElementById('donutCenter').innerText = Math.round(tg) + ' г';
   var barsStr = '🥩 Протеин|' + sp + '|' + targets.p + '|#16a34a;🍞 Въглехидрати|' + scb + '|' + targets.cb + '|#f59e0b;🥑 Мазнини|' + sft + '|' + targets.ft + '|#ef4444;🧈 Наситени мазн.|' + ssat + '|' + targets.sat + '|#f97316;🥦 Фибри|' + sfb + '|' + targets.fb + '|#0284c7;🍬 Захари|' + ssg + '|' + targets.sg + '|#db2777;🧂 Сол|' + ssl + '|' + targets.sl + '|#64748b';
-  document.getElementById('progBars').innerHTML = barsStr.split(';').map(function(row){ var p=row.split('|'), lbl=p.shift(), val=Number(p.shift()), max=Number(p.shift()), col=p.shift(), pct=Math.min(100,Math.round(val/max*100)); return '\x3cdiv class="prog-row">\x3cdiv class="prog-head">\x3cspan>'+lbl+'\x3c/span>\x3cspan>'+val.toFixed(1)+' / '+max+' г\x3c/span>\x3c/div>\x3cdiv class="prog-bg">\x3cdiv class="prog-fill" style="width:'+pct+'%;background:'+col+';">\x3c/div>\x3c/div>\x3c/div>'; }).join('');
+  document.getElementById('progBars').innerHTML = barsStr.split(';').map(function(row){ var p=row.split('|'), lbl=p.shift(), val=Number(p.shift()), max=Number(p.shift()), col=p.shift(), pct=Math.min(100,Math.round(val/max*100)); return '<div class="prog-row"><div class="prog-head"><span>'+lbl+'</span><span>'+val.toFixed(1)+' / '+max+' г</span></div><div class="prog-bg"><div class="prog-fill" style="width:'+pct+'%;background:'+col+';"></div></div></div>'; }).join('');
 }
 calcBio();
 </script></body></html>
