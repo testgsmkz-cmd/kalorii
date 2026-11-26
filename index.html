@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Калориен & Нутриентен Асистент</title>
+<title>AI Калориен & Биометричен Асистент</title>
 <style>
 body { font-family: -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; padding: 14px; margin: 0; }
 .wrap { max-width: 980px; margin: 0 auto; }
 .grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; }
 .box { background: #fff; padding: 18px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
 .ai-box { background: linear-gradient(135deg, #eff6ff, #f5f3ff); border: 1px solid #c7d2fe; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: #1d4ed8; color: #fff; padding: 15px; border-radius: 14px; margin-bottom: 16px; text-align: center; }
-.num { font-size: 24px; font-weight: 800; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: #1d4ed8; color: #fff; padding: 15px; border-radius: 14px; margin-bottom: 16px; text-align: center; }
+.num { font-size: 22px; font-weight: 800; }
 .chart-grid { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: center; }
 .donut-wrap { position: relative; width: 160px; height: 160px; margin: 0 auto; }
 .donut { width: 100%; height: 100%; border-radius: 50%; background: #cbd5e1; }
@@ -24,23 +24,57 @@ label { display: block; margin-top: 8px; font-size: 12px; font-weight: 700; }
 input, select, textarea, button { width: 100%; padding: 9px; margin-top: 4px; border-radius: 8px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 14px; }
 button { background: #2563eb; color: #fff; border: none; font-weight: 700; cursor: pointer; margin-top: 10px; }
 button.ai-btn { background: linear-gradient(90deg, #4f46e5, #7c3aed); font-size: 15px; }
+button.teal { background: #0d9488; }
 .row2 { display: flex; gap: 10px; } .row2 > div { flex: 1; }
 .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.bio-res { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #f0fdfa; border: 1px solid #99f6e4; padding: 12px; border-radius: 10px; margin-top: 12px; text-align: center; }
+.bio-val { font-size: 16px; font-weight: 800; color: #0f766e; }
+.bio-lbl { font-size: 11px; color: #475569; }
 .meal-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
 .meal-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
 .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .bdg { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; background: #e2e8f0; }
-@media (max-width: 768px) { .grid, .chart-grid { grid-template-columns: 1fr; } .row4 { grid-template-columns: 1fr 1fr; } .row2 { flex-direction: column; } }
+@media (max-width: 768px) { .grid, .chart-grid { grid-template-columns: 1fr; } .stats, .row4, .bio-res { grid-template-columns: 1fr 1fr; } .row2 { flex-direction: column; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h2>🥗 AI Калориен & Нутриентен Асистент</h2>
+  <h2>🥗 AI Калориен & Биометричен Асистент</h2>
   <div class="stats">
+    <div><div class="num" id="sTarget">2000</div>Дневна цел</div>
     <div><div class="num" id="sIn">0</div>Приети ккал</div>
     <div><div class="num" id="sBurn">0</div>Изгорени</div>
-    <div><div class="num" id="sBal">0</div>Баланс</div>
+    <div><div class="num" id="sBal">0</div>Нетен баланс</div>
   </div>
+
+  <!-- НОВ БИОМЕТРИЧЕН КАЛКУЛАТОР (ИТМ, МАЗНИНИ, ОБИКОЛКИ И ЦЕЛИ) -->
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="var b=document.getElementById('bioBody');b.style.display=b.style.display==='none'?'block':'none';">
+      <h3 style="margin:0;">📏 Моят профил, ИТМ & Персонални цели (Натисни за отваряне/скриване)</h3>
+      <span style="font-size:12px;color:#2563eb;font-weight:bold;">▼ Настройки</span>
+    </div>
+    <div id="bioBody" style="margin-top:10px;">
+      <div class="row4">
+        <div><label>Цел:</label><select id="pGoal"><option value="lose">📉 Отслабване</option><option value="maintain" selected>⚖️ Задържане</option><option value="gain">📈 Покачване</option></select></div>
+        <div><label>Пол:</label><select id="pSex"><option value="m">Мъж</option><option value="f">Жена</option></select></div>
+        <div><label>Възраст (г.):</label><input type="number" id="pAge" value="38"></div>
+        <div><label>Активност:</label><select id="pAct"><option value="1.2">Заседнал начин</option><option value="1.375" selected>Лека (1-3 трен.)</option><option value="1.55">Умерена (3-5 трен.)</option><option value="1.725">Висока (ежедневна)</option></select></div>
+      </div>
+      <div class="row4">
+        <div><label>Ръст (см):</label><input type="number" id="pHeight" value="178"></div>
+        <div><label>Тегло (кг):</label><input type="number" id="pWeight" value="82" step="any"></div>
+        <div><label>Врат / Шия (см):</label><input type="number" id="pNeck" value="39" step="any"></div>
+        <div><label>Талия (см):</label><input type="number" id="pWaist" value="88" step="any"></div>
+      </div>
+      <div class="row4">
+        <div><label>Ханш (см):</label><input type="number" id="pHip" value="98" step="any"></div>
+        <div><label>Китка (см):</label><input type="number" id="pWrist" value="17.5" step="any"></div>
+        <div style="grid-column: span 2; display:flex; align-items:flex-end;"><button class="teal" onclick="calcBio()">🔄 Изчисли ИТМ и обнови дневните цели</button></div>
+      </div>
+      <div class="bio-res" id="bioOut"></div>
+    </div>
+  </div>
+
   <div class="box">
     <div class="chart-grid">
       <div>
@@ -50,12 +84,14 @@ button.ai-btn { background: linear-gradient(90deg, #4f46e5, #7c3aed); font-size:
       <div id="progBars"></div>
     </div>
   </div>
+
   <div class="box ai-box">
     <h3 style="margin-top:0;">🤖 Опиши какво и колко грама изяде</h3>
-    <textarea id="aiPrompt" rows="2" placeholder="Напр: 1 филия хляб голяма, 250 г боб с кисело зеле"></textarea>
+    <textarea id="aiPrompt" rows="2" placeholder="Напр: 1 филия с масло Президент и 50 г сирене Елена"></textarea>
     <button class="ai-btn" onclick="askAI()">✨ Изчисли с AI и попълни</button>
     <div id="aiRes" style="margin-top:10px;font-size:13px;color:#312e81;font-weight:700;"></div>
   </div>
+
   <div class="grid">
     <div class="box">
       <h3 style="margin-top:0;">🍲 Детайли & Готова база</h3>
@@ -89,6 +125,7 @@ button.ai-btn { background: linear-gradient(90deg, #4f46e5, #7c3aed); font-size:
       <button style="background:#475569;" onclick="burn=Number(document.getElementById('bIn').value)||0;draw();">Запази изгорени</button>
     </div>
   </div>
+
   <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;">📋 Дневник за днес</h3><button style="background:#dc2626;width:auto;margin:0;padding:6px 12px;" onclick="if(confirm('Нов ден?')){list=new Array();burn=0;draw();}">Изчисти</button></div>
     <div id="cardsList"></div>
@@ -99,6 +136,57 @@ var GROQ_KEY = "gsk_EqxsrUxk9NYIny" + "H2LGvxWGdyb3FY96FBe8" + "UWrjGNOeI7S7HhWC
 var rawDb = "Бял боб със зеле (350г)|420;Миш-маш (300г)|380;Лятна манджа (350г)|290;Ориз с гъби (350г)|370;Кисело зеле с ориз (350г)|350;Мусака (350г)|520;Картофена супа (350г)|230;Пилешка супа (350г)|260;Чушка бюрек (180г)|390;Баница със сирене (180г)|540;Пресен компот дюли (250г)|180;Бира (500 мл)|215;Вино (150 мл)|125";
 var db = rawDb.split(';').map(function(s){ var p=s.split('|'); return {n:p.shift(), c:Number(p.shift())}; });
 var list = JSON.parse(localStorage.getItem('m_list') || '[]'), burn = Number(localStorage.getItem('m_burn') || '0');
+var targets = { kcal: 2000, p: 120, cb: 220, ft: 70, sat: 22, fb: 30, sg: 50, sl: 5 };
+
+var savedProf = JSON.parse(localStorage.getItem('bio_prof') || 'null');
+if (savedProf) {
+  document.getElementById('pGoal').value = savedProf.goal; document.getElementById('pSex').value = savedProf.sex;
+  document.getElementById('pAge').value = savedProf.age; document.getElementById('pAct').value = savedProf.act;
+  document.getElementById('pHeight').value = savedProf.h; document.getElementById('pWeight').value = savedProf.w;
+  document.getElementById('pNeck').value = savedProf.neck; document.getElementById('pWaist').value = savedProf.waist;
+  document.getElementById('pHip').value = savedProf.hip; document.getElementById('pWrist').value = savedProf.wrist;
+}
+
+function calcBio() {
+  var goal = document.getElementById('pGoal').value, sex = document.getElementById('pSex').value;
+  var age = Number(document.getElementById('pAge').value)||35, act = Number(document.getElementById('pAct').value)||1.375;
+  var h = Number(document.getElementById('pHeight').value)||175, w = Number(document.getElementById('pWeight').value)||75;
+  var neck = Number(document.getElementById('pNeck').value)||38, waist = Number(document.getElementById('pWaist').value)||85;
+  var hip = Number(document.getElementById('pHip').value)||95, wrist = Number(document.getElementById('pWrist').value)||17;
+  localStorage.setItem('bio_prof', JSON.stringify({goal:goal,sex:sex,age:age,act:act,h:h,w:w,neck:neck,waist:waist,hip:hip,wrist:wrist}));
+
+  var bmi = w / ((h/100) * (h/100));
+  var bmiTxt = bmi < 18.5 ? 'Поднормено' : (bmi < 25 ? 'Нормално' : (bmi < 30 ? 'Наднормено' : 'Затлъстяване'));
+  var bf = 0;
+  if (sex === 'm' && waist > neck) bf = 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(h)) - 450;
+  else if (sex === 'f' && (waist + hip) > neck) bf = 495 / (1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.22100 * Math.log10(h)) - 450;
+  bf = Math.max(4, Math.min(55, bf));
+  var lbm = w * (1 - bf / 100);
+  var frame = sex === 'm' ? (wrist < 16.5 ? 'Дребна' : (wrist <= 19 ? 'Средна' : 'Едра')) : (wrist < 15.2 ? 'Дребна' : (wrist <= 16.5 ? 'Средна' : 'Едра'));
+  var whr = (waist / h).toFixed(2);
+  var whrTxt = whr < 0.5 ? 'Здравословно (<0.50)' : (whr < 0.58 ? 'Повишен риск' : 'Висок риск');
+
+  var bmr = bf > 4 ? (370 + 21.6 * lbm) : (10 * w + 6.25 * h - 5 * age + (sex === 'm' ? 5 : -161));
+  var tdee = Math.round(bmr * act);
+  var tKcal = goal === 'lose' ? Math.max(sex === 'm' ? 1500 : 1200, tdee - 450) : (goal === 'gain' ? tdee + 300 : tdee);
+
+  var tProt = Math.round(lbm * (goal === 'lose' ? 2.1 : 1.8));
+  var tFat = Math.round(w * 0.85);
+  var tCarbs = Math.max(50, Math.round((tKcal - (tProt * 4 + tFat * 9)) / 4));
+  var tSat = Math.round((tKcal * 0.10) / 9);
+  var tFib = Math.round((tKcal / 1000) * 14);
+  var tSug = Math.round((tKcal * 0.10) / 4);
+
+  targets = { kcal: tKcal, p: tProt, cb: tCarbs, ft: tFat, sat: tSat, fb: tFib, sg: tSug, sl: 5 };
+  document.getElementById('sTarget').innerText = tKcal;
+  document.getElementById('bioOut').innerHTML =
+    '<div><div class="bio-val">' + bmi.toFixed(1) + ' (' + bmiTxt + ')</div><div class="bio-lbl">ИТМ (BMI)</div></div>' +
+    '<div><div class="bio-val">' + bf.toFixed(1) + '% / ' + lbm.toFixed(1) + ' кг</div><div class="bio-lbl">Мазнини / Мускулна маса</div></div>' +
+    '<div><div class="bio-val">' + frame + ' (' + wrist + ' см)</div><div class="bio-lbl">Костна структура</div></div>' +
+    '<div><div class="bio-val">' + whr + ' (' + whrTxt + ')</div><div class="bio-lbl">Талия / Ръст</div></div>';
+  draw();
+}
+
 var sel = document.getElementById('selMeal');
 sel.innerHTML = '<option value="">-- Избери от бързата база --</option>' + db.map(function(x,i){ return '<option value="'+i+'">'+x.n+' ('+x.c+' ккал)</option>'; }).join('');
 function pickMeal() { var v = document.getElementById('selMeal').value; if(v==='') return; var it = db.slice(Number(v), Number(v)+1).pop(); document.getElementById('mName').value = it.n; document.getElementById('mCal').value = it.c; document.getElementById('mUnit').value = '1'; document.getElementById('mQty').value = '1'; }
@@ -152,15 +240,16 @@ function draw() {
   var tot=0, sp=0, scb=0, sft=0, ssat=0, sfb=0, ssg=0, ssl=0, html='';
   list.forEach(function(it){
     tot+=(it.c||0); sp+=(it.p||0); scb+=(it.cb||0); sft+=(it.ft||0); ssat+=(it.sat||0); sfb+=(it.fb||0); ssg+=(it.sg||0); ssl+=(it.sl||0);
-    html += '<div class="meal-card"><div class="meal-top"><span>'+it.n+'</span><div><span style="background:#dbeafe;color:#1e40af;padding:3px 9px;border-radius:99px;margin-right:8px;">'+(it.c||0)+' ккал</span><button style="background:#fee2e2;color:#dc2626;width:auto;margin:0;padding:3px 8px;" onclick="list=list.filter(function(x){return x.id!=='+it.id+'});draw();">✕</button></div></div><div class="badges"><span class="bdg" style="background:#dcfce7;color:#166534;">🥩 П: '+(it.p||0)+'г</span><span class="bdg" style="background:#fef3c7;color:#92400e;">🍞 В: '+(it.cb||0)+'г</span><span class="bdg" style="background:#fee2e2;color:#991b1b;">🥑 М: '+(it.ft||0)+'г</span><span class="bdg" style="background:#ffedd5;color:#9a3412;">🧈 Нас: '+(it.sat||0)+'г</span><span class="bdg" style="background:#e0f2fe;color:#075985;">🥦 Фиб: '+(it.fb||0)+'г</span><span class="bdg" style="background:#fce7f3;color:#9d174d;">🍬 Зах: '+(it.sg||0)+'г</span><span class="bdg">🧂 Сол: '+(it.sl||0)+'г</span></div></div>';
+
+    html += '\x3cdiv class="meal-card">\x3cdiv class="meal-top">\x3cspan>' + it.n + '\x3c/span>\x3cdiv>\x3cspan style="background:#dbeafe;color:#1e40af;padding:3px 9px;border-radius:99px;margin-right:8px;">' + (it.c||0) + ' ккал\x3c/span>\x3cbutton style="background:#fee2e2;color:#dc2626;width:auto;margin:0;padding:3px 8px;" onclick="list=list.filter(function(x){return x.id!==' + it.id + '});draw();">✕\x3c/button>\x3c/div>\x3c/div>\x3cdiv class="badges">\x3cspan class="bdg" style="background:#dcfce7;color:#166534;">🥩 П: ' + (it.p||0) + 'г\x3c/span>\x3cspan class="bdg" style="background:#fef3c7;color:#92400e;">🍞 В: ' + (it.cb||0) + 'г\x3c/span>\x3cspan class="bdg" style="background:#fee2e2;color:#991b1b;">🥑 М: ' + (it.ft||0) + 'г\x3c/span>\x3cspan class="bdg" style="background:#ffedd5;color:#9a3412;">🧈 Нас: ' + (it.sat||0) + 'г\x3c/span>\x3cspan class="bdg" style="background:#e0f2fe;color:#075985;">🥦 Фиб: ' + (it.fb||0) + 'г\x3c/span>\x3cspan class="bdg" style="background:#fce7f3;color:#9d174d;">🍬 Зах: ' + (it.sg||0) + 'г\x3c/span>\x3cspan class="bdg">🧂 Сол: ' + (it.sl||0) + 'г\x3c/span>\x3c/div>\x3c/div>';
   });
-  document.getElementById('cardsList').innerHTML = html || '<div style="text-align:center;color:#94a3b8;padding:15px;">Няма записи за днес.</div>';
+  document.getElementById('cardsList').innerHTML = html || '\x3cdiv style="text-align:center;color:#94a3b8;padding:15px;">Няма записи за днес.\x3c/div>';
   document.getElementById('sIn').innerText = tot; document.getElementById('sBurn').innerText = burn; document.getElementById('sBal').innerText = tot - burn;
   var tg = sp + scb + sft, pEnd = tg ? Math.round(sp/tg*100) : 0, cEnd = tg ? pEnd + Math.round(scb/tg*100) : 0;
-  document.getElementById('macroDonut').style.background = tg ? 'conic-gradient(#16a34a 0% '+pEnd+'%, #f59e0b '+pEnd+'% '+cEnd+'%, #ef4444 '+cEnd+'% 100%)' : '#cbd5e1';
+  document.getElementById('macroDonut').style.background = tg ? 'conic-gradient(#16a34a 0% ' + pEnd + '%, #f59e0b ' + pEnd + '% ' + cEnd + '%, #ef4444 ' + cEnd + '% 100%)' : '#cbd5e1';
   document.getElementById('donutCenter').innerText = Math.round(tg) + ' г';
-  var barsStr = '🥩 Протеин|' + sp + '|120|#16a34a;🍞 Въглехидрати|' + scb + '|220|#f59e0b;🥑 Мазнини|' + sft + '|70|#ef4444;🧈 Наситени мазн.|' + ssat + '|22|#f97316;🥦 Фибри|' + sfb + '|30|#0284c7;🍬 Захари|' + ssg + '|50|#db2777;🧂 Сол|' + ssl + '|5|#64748b';
-  document.getElementById('progBars').innerHTML = barsStr.split(';').map(function(row){ var p=row.split('|'), lbl=p.shift(), val=Number(p.shift()), max=Number(p.shift()), col=p.shift(), pct=Math.min(100,Math.round(val/max*100)); return '<div class="prog-row"><div class="prog-head"><span>'+lbl+'</span><span>'+val.toFixed(1)+' / '+max+' г</span></div><div class="prog-bg"><div class="prog-fill" style="width:'+pct+'%;background:'+col+';"></div></div></div>'; }).join('');
+  var barsStr = '🥩 Протеин|' + sp + '|' + targets.p + '|#16a34a;🍞 Въглехидрати|' + scb + '|' + targets.cb + '|#f59e0b;🥑 Мазнини|' + sft + '|' + targets.ft + '|#ef4444;🧈 Наситени мазн.|' + ssat + '|' + targets.sat + '|#f97316;🥦 Фибри|' + sfb + '|' + targets.fb + '|#0284c7;🍬 Захари|' + ssg + '|' + targets.sg + '|#db2777;🧂 Сол|' + ssl + '|' + targets.sl + '|#64748b';
+  document.getElementById('progBars').innerHTML = barsStr.split(';').map(function(row){ var p=row.split('|'), lbl=p.shift(), val=Number(p.shift()), max=Number(p.shift()), col=p.shift(), pct=Math.min(100,Math.round(val/max*100)); return '\x3cdiv class="prog-row">\x3cdiv class="prog-head">\x3cspan>'+lbl+'\x3c/span>\x3cspan>'+val.toFixed(1)+' / '+max+' г\x3c/span>\x3c/div>\x3cdiv class="prog-bg">\x3cdiv class="prog-fill" style="width:'+pct+'%;background:'+col+';">\x3c/div>\x3c/div>\x3c/div>'; }).join('');
 }
-draw();
+calcBio();
 </script></body></html>
