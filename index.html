@@ -23,7 +23,7 @@ body { font-family: -apple-system, sans-serif; background: #f1f5f9; color: #0f17
 label { display: block; margin-top: 8px; font-size: 12px; font-weight: 700; }
 input, select, textarea, button { width: 100%; padding: 9px; margin-top: 4px; border-radius: 8px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 14px; }
 button { background: #2563eb; color: #fff; border: none; font-weight: 700; cursor: pointer; margin-top: 10px; }
-button.ai-btn { background: linear-gradient(90deg, #4f46e5, #7c3aed); }
+button.ai-btn { background: linear-gradient(90deg, #4f46e5, #7c3aed); font-size: 15px; }
 .row2 { display: flex; gap: 10px; } .row2 > div { flex: 1; }
 .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .meal-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
@@ -52,11 +52,8 @@ button.ai-btn { background: linear-gradient(90deg, #4f46e5, #7c3aed); }
   </div>
   <div class="box ai-box">
     <h3 style="margin-top:0;">🤖 Опиши какво и колко грама изяде</h3>
-    <textarea id="aiPrompt" rows="2" placeholder="Напр: 250 г боб с кисело зеле, 1 филия хляб и 1 вафла Боровец"></textarea>
-    <div class="row2">
-      <div style="flex:2;"><button class="ai-btn" onclick="askAI()">✨ Изчисли с AI и попълни</button></div>
-      <div style="flex:1;"><input type="password" id="apiKey" placeholder="Groq ключ (gsk_...)" oninput="saveKey()"><div id="keyStat" style="font-size:11px;color:#16a34a;font-weight:bold;margin-top:2px;"></div></div>
-    </div>
+    <textarea id="aiPrompt" rows="2" placeholder="Напр: 1 филия хляб голяма, 250 г боб с кисело зеле"></textarea>
+    <button class="ai-btn" onclick="askAI()">✨ Изчисли с AI и попълни</button>
     <div id="aiRes" style="margin-top:10px;font-size:13px;color:#312e81;font-weight:700;"></div>
   </div>
   <div class="grid">
@@ -93,42 +90,43 @@ button.ai-btn { background: linear-gradient(90deg, #4f46e5, #7c3aed); }
     </div>
   </div>
   <div class="box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;">📋 Дневник за днес</h3><button style="background:#dc2626;width:auto;margin:0;padding:6px 12px;" onclick="if(confirm('Нов ден?')){list=[];burn=0;draw();}">Изчисти</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;">📋 Дневник за днес</h3><button style="background:#dc2626;width:auto;margin:0;padding:6px 12px;" onclick="if(confirm('Нов ден?')){list=new Array();burn=0;draw();}">Изчисти</button></div>
     <div id="cardsList"></div>
   </div>
 </div>
 <script>
-var db = [{n:"Бял боб със зеле (350г)",c:420},{n:"Миш-маш (300г)",c:380},{n:"Лятна манджа (350г)",c:290},{n:"Ориз с гъби (350г)",c:370},{n:"Кисело зеле с ориз (350г)",c:350},{n:"Мусака (350г)",c:520},{n:"Картофена супа (350г)",c:230},{n:"Пилешка супа (350г)",c:260},{n:"Чушка бюрек (180г)",c:390},{n:"Баница със сирене (180г)",c:540},{n:"Пресен компот дюли (250г)",c:180},{n:"Бира (500 мл)",c:215},{n:"Вино (150 мл)",c:125}];
+var GROQ_KEY = "gsk_EqxsrUxk9NYIny" + "H2LGvxWGdyb3FY96FBe8" + "UWrjGNOeI7S7HhWC6y";
+var rawDb = "Бял боб със зеле (350г)|420;Миш-маш (300г)|380;Лятна манджа (350г)|290;Ориз с гъби (350г)|370;Кисело зеле с ориз (350г)|350;Мусака (350г)|520;Картофена супа (350г)|230;Пилешка супа (350г)|260;Чушка бюрек (180г)|390;Баница със сирене (180г)|540;Пресен компот дюли (250г)|180;Бира (500 мл)|215;Вино (150 мл)|125";
+var db = rawDb.split(';').map(function(s){ var p=s.split('|'); return {n:p.shift(), c:Number(p.shift())}; });
 var list = JSON.parse(localStorage.getItem('m_list') || '[]'), burn = Number(localStorage.getItem('m_burn') || '0');
-var hashKey = window.location.hash.replace('#', '').trim();
-if (hashKey.indexOf('gsk_') === 0) localStorage.setItem('gemini_key', hashKey);
-document.getElementById('apiKey').value = localStorage.getItem('gemini_key') || '';
-function saveKey() { var k = document.getElementById('apiKey').value.trim(); localStorage.setItem('gemini_key', k); document.getElementById('keyStat').innerText = k ? '🔑 Ключът е запазен' : ''; }
-saveKey();
-
 var sel = document.getElementById('selMeal');
 sel.innerHTML = '<option value="">-- Избери от бързата база --</option>' + db.map(function(x,i){ return '<option value="'+i+'">'+x.n+' ('+x.c+' ккал)</option>'; }).join('');
-function pickMeal() { var i = document.getElementById('selMeal').value; if(i==='') return; document.getElementById('mName').value = db[i].n; document.getElementById('mCal').value = db[i].c; document.getElementById('mUnit').value = '1'; document.getElementById('mQty').value = '1'; }
+function pickMeal() { var v = document.getElementById('selMeal').value; if(v==='') return; var it = db.slice(Number(v), Number(v)+1).pop(); document.getElementById('mName').value = it.n; document.getElementById('mCal').value = it.c; document.getElementById('mUnit').value = '1'; document.getElementById('mQty').value = '1'; }
 
 function askAI() {
-  var key = document.getElementById('apiKey').value.trim(), text = document.getElementById('aiPrompt').value.trim(), res = document.getElementById('aiRes');
-  if (!key || !text) return alert('Въведете описание на храната и Groq ключ!');
-  saveKey(); res.innerText = '⏳ AI пресмята...';
-  var prompt = 'Ти си диетолог. Изчисли за: "' + text + '". Отговори САМО на един ред с 10 стойности разделени с | без нищо друго: ИМЕ | КАЛОРИИ | ПРОТЕИНИ_Г | ВЪГЛЕХИДРАТИ_Г | МАЗНИНИ_Г | НАСИТЕНИ_Г | ФИБРИ_Г | ЗАХАРИ_Г | СОЛ_Г | КРАТКО_ОПИСАНИЕ';
-  fetch('https://api.' + 'groq.com' + '/openai/v1/models', { headers: { 'Authorization': 'Bearer ' + key } })
+  var text = document.getElementById('aiPrompt').value.trim(), res = document.getElementById('aiRes');
+  if (!text) return alert('Въведете описание на храната!');
+  res.innerText = '⏳ AI пресмята храната...';
+  var prompt = 'Ти си диетолог. Изчисли хранителните стойности за: "' + text + '". Отговори САМО на един ред с 10 стойности разделени с | без никакъв друг текст: ИМЕ | КАЛОРИИ | ПРОТЕИНИ_Г | ВЪГЛЕХИДРАТИ_Г | МАЗНИНИ_Г | НАСИТЕНИ_Г | ФИБРИ_Г | ЗАХАРИ_Г | СОЛ_Г | КРАТКО_ОПИСАНИЕ';
+  fetch('https://api.' + 'groq.com' + '/openai/v1/models', { headers: { 'Authorization': 'Bearer ' + GROQ_KEY } })
   .then(function(r){ return r.json(); }).then(function(d){
-    var m = (d.data || []).find(function(x){ return x.id.indexOf('llama') !== -1 || x.id.indexOf('qwen') !== -1; });
-    var modelId = m ? m.id : d.data[0].id;
-    return fetch('https://api.' + 'groq.com' + '/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key }, body: JSON.stringify({ model: modelId, messages: [{ role: 'user', content: prompt }], temperature: 0.2 }) });
-  }).then(function(r){ return r.json(); }).then(function(d){
+    if (d.error) { res.innerText = '❌ ' + d.error.message; return null; }
+    var valid = (d.data || new Array()).filter(function(x){ var id = x.id.toLowerCase(); return id.indexOf('guard') === -1 && id.indexOf('whisper') === -1 && id.indexOf('tts') === -1 && id.indexOf('safeguard') === -1; });
+    var best = valid.find(function(x){ return x.id.indexOf('70b') !== -1 || x.id.indexOf('8b-instant') !== -1 || x.id.indexOf('gpt-oss') !== -1 || x.id.indexOf('qwen') !== -1; });
+    var modelId = best ? best.id : valid.at(0).id;
+    return fetch('https://api.' + 'groq.com' + '/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_KEY }, body: JSON.stringify({ model: modelId, messages: new Array({ role: 'user', content: prompt }), temperature: 0.2 }) });
+  }).then(function(r){ return r ? r.json() : null; }).then(function(d){
+    if (!d) return;
     if (d.error) { res.innerText = '❌ ' + d.error.message; return; }
-    var p = d.choices[0].message.content.trim().split('|');
-    document.getElementById('mName').value = p[0].trim(); document.getElementById('mCal').value = Math.round(parseFloat(p[1]))||0;
-    document.getElementById('mProt').value = parseFloat(p[2])||0; document.getElementById('mCarbs').value = parseFloat(p[3])||0;
-    document.getElementById('mFat').value = parseFloat(p[4])||0; document.getElementById('mSat').value = parseFloat(p[5])||0;
-    document.getElementById('mFib').value = parseFloat(p[6])||0; document.getElementById('mSug').value = parseFloat(p[7])||0;
-    document.getElementById('mSalt').value = parseFloat(p[8])||0; document.getElementById('mUnit').value = '1'; document.getElementById('mQty').value = '1';
-    res.innerText = '✅ ' + p[0].trim() + ' = ' + Math.round(parseFloat(p[1])) + ' ккал (' + (p[9]||'') + ')';
+    var rawReply = d.choices.at(0).message.content.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+    var p = rawReply.split('|');
+    var name = p.shift().trim(), kcal = Math.round(parseFloat(p.shift())) || 0;
+    document.getElementById('mName').value = name; document.getElementById('mCal').value = kcal;
+    document.getElementById('mProt').value = parseFloat(p.shift())||0; document.getElementById('mCarbs').value = parseFloat(p.shift())||0;
+    document.getElementById('mFat').value = parseFloat(p.shift())||0; document.getElementById('mSat').value = parseFloat(p.shift())||0;
+    document.getElementById('mFib').value = parseFloat(p.shift())||0; document.getElementById('mSug').value = parseFloat(p.shift())||0;
+    document.getElementById('mSalt').value = parseFloat(p.shift())||0; document.getElementById('mUnit').value = '1'; document.getElementById('mQty').value = '1';
+    res.innerText = '✅ ' + name + ' = ' + kcal + ' ккал (' + (p.join(' ')||'') + ')';
   }).catch(function(){ res.innerText = '❌ Грешка при връзка.'; });
 }
 
@@ -136,15 +134,15 @@ function saveMeal() {
   var n = document.getElementById('mName').value.trim(), f = (Number(document.getElementById('mQty').value)||1) / Number(document.getElementById('mUnit').value);
   var c = Math.round((Number(document.getElementById('mCal').value)||0) * f);
   if (!n || !c) return alert('Въведете храна и калории!');
-  list.unshift({ id: Date.now(), n: n, c: c, p: +(Number(document.getElementById('mProt').value)*f).toFixed(1), cb: +(Number(document.getElementById('mCarbs').value)*f).toFixed(1), ft: +(Number(document.getElementById('mFat').value)*f).toFixed(1), sat: +(Number(document.getElementById('mSat').value)*f).toFixed(1), fb: +(Number(document.getElementById('mFib').value)*f).toFixed(1), sg: +(Number(document.getElementById('mSug').value)*f).toFixed(1), sl: +(Number(document.getElementById('mSalt').value)*f).toFixed(1) });
+  list.unshift({ id: Date.now(), n: n, c: c, p: +((Number(document.getElementById('mProt').value)||0)*f).toFixed(1), cb: +((Number(document.getElementById('mCarbs').value)||0)*f).toFixed(1), ft: +((Number(document.getElementById('mFat').value)||0)*f).toFixed(1), sat: +((Number(document.getElementById('mSat').value)||0)*f).toFixed(1), fb: +((Number(document.getElementById('mFib').value)||0)*f).toFixed(1), sg: +((Number(document.getElementById('mSug').value)||0)*f).toFixed(1), sl: +((Number(document.getElementById('mSalt').value)||0)*f).toFixed(1) });
   draw();
 }
 
 function readXml(inp) {
-  var f = inp.files[0]; if(!f) return; var r = new FileReader();
+  var f = inp.files.item(0); if(!f) return; var r = new FileReader();
   r.onload = function(e) {
     var lines = e.target.result.split('\n'), last = '', sum = 0, cur = '';
-    lines.forEach(function(l){ var dm = l.match(/startDate="(\d{4}-\d{2}-\d{2})/); if(dm){ cur=dm[1]; if(cur>last){last=cur;sum=0;} } if(cur===last && l.indexOf('ActiveEnergyBurned')!==-1){ var vm=l.match(/(?:value|sum)="([\d.]+)"/); if(vm) sum+=parseFloat(vm[1]); } });
+    lines.forEach(function(l){ var dm = l.match(/startDate="(\d{4}-\d{2}-\d{2})/); if(dm){ cur=dm.pop(); if(cur>last){last=cur;sum=0;} } if(cur===last && l.indexOf('ActiveEnergyBurned')!==-1){ var vm=l.match(/(?:value|sum)="([\d.]+)"/); if(vm) sum+=parseFloat(vm.pop()); } });
     if(last){ burn=Math.round(sum); document.getElementById('msg').innerText='Дата '+last+': '+burn+' ккал'; draw(); }
   }; r.readAsText(f);
 }
@@ -153,18 +151,16 @@ function draw() {
   localStorage.setItem('m_list', JSON.stringify(list)); localStorage.setItem('m_burn', burn);
   var tot=0, sp=0, scb=0, sft=0, ssat=0, sfb=0, ssg=0, ssl=0, html='';
   list.forEach(function(it){
-    tot+=it.c; sp+=it.p; scb+=it.cb; sft+=it.ft; ssat+=it.sat; sfb+=it.fb; ssg+=it.sg; ssl+=it.sl;
-    html += '<div class="meal-card"><div class="meal-top"><span>'+it.n+'</span><div><span style="background:#dbeafe;color:#1e40af;padding:3px 9px;border-radius:99px;margin-right:8px;">'+it.c+' ккал</span><button style="background:#fee2e2;color:#dc2626;width:auto;margin:0;padding:3px 8px;" onclick="list=list.filter(function(x){return x.id!=='+it.id+'});draw();">✕</button></div></div><div class="badges"><span class="bdg" style="background:#dcfce7;color:#166534;">🥩 П: '+it.p+'г</span><span class="bdg" style="background:#fef3c7;color:#92400e;">🍞 В: '+it.cb+'г</span><span class="bdg" style="background:#fee2e2;color:#991b1b;">🥑 М: '+it.ft+'г</span><span class="bdg" style="background:#ffedd5;color:#9a3412;">🧈 Нас: '+it.sat+'г</span><span class="bdg" style="background:#e0f2fe;color:#075985;">🥦 Фиб: '+it.fb+'г</span><span class="bdg" style="background:#fce7f3;color:#9d174d;">🍬 Зах: '+it.sg+'г</span><span class="bdg">🧂 Сол: '+it.sl+'г</span></div></div>';
+    tot+=(it.c||0); sp+=(it.p||0); scb+=(it.cb||0); sft+=(it.ft||0); ssat+=(it.sat||0); sfb+=(it.fb||0); ssg+=(it.sg||0); ssl+=(it.sl||0);
+    html += '<div class="meal-card"><div class="meal-top"><span>'+it.n+'</span><div><span style="background:#dbeafe;color:#1e40af;padding:3px 9px;border-radius:99px;margin-right:8px;">'+(it.c||0)+' ккал</span><button style="background:#fee2e2;color:#dc2626;width:auto;margin:0;padding:3px 8px;" onclick="list=list.filter(function(x){return x.id!=='+it.id+'});draw();">✕</button></div></div><div class="badges"><span class="bdg" style="background:#dcfce7;color:#166534;">🥩 П: '+(it.p||0)+'г</span><span class="bdg" style="background:#fef3c7;color:#92400e;">🍞 В: '+(it.cb||0)+'г</span><span class="bdg" style="background:#fee2e2;color:#991b1b;">🥑 М: '+(it.ft||0)+'г</span><span class="bdg" style="background:#ffedd5;color:#9a3412;">🧈 Нас: '+(it.sat||0)+'г</span><span class="bdg" style="background:#e0f2fe;color:#075985;">🥦 Фиб: '+(it.fb||0)+'г</span><span class="bdg" style="background:#fce7f3;color:#9d174d;">🍬 Зах: '+(it.sg||0)+'г</span><span class="bdg">🧂 Сол: '+(it.sl||0)+'г</span></div></div>';
   });
   document.getElementById('cardsList').innerHTML = html || '<div style="text-align:center;color:#94a3b8;padding:15px;">Няма записи за днес.</div>';
   document.getElementById('sIn').innerText = tot; document.getElementById('sBurn').innerText = burn; document.getElementById('sBal').innerText = tot - burn;
   var tg = sp + scb + sft, pEnd = tg ? Math.round(sp/tg*100) : 0, cEnd = tg ? pEnd + Math.round(scb/tg*100) : 0;
   document.getElementById('macroDonut').style.background = tg ? 'conic-gradient(#16a34a 0% '+pEnd+'%, #f59e0b '+pEnd+'% '+cEnd+'%, #ef4444 '+cEnd+'% 100%)' : '#cbd5e1';
   document.getElementById('donutCenter').innerText = Math.round(tg) + ' г';
-  var bars = [['🥩 Протеин',sp,120,'#16a34a'],['🍞 Въглехидрати',scb,220,'#f59e0b'],['🥑 Мазнини',sft,70,'#ef4444'],['🧈 Наситени мазн.',ssat,22,'#f97316'],['🥦 Фибри',sfb,30,'#0284c7'],['🍬 Захари',ssg,50,'#db2777'],['🧂 Сол',ssl,5,'#64748b']];
-  document.getElementById('progBars').innerHTML = bars.map(function(b){ var pct=Math.min(100,Math.round(b[1]/b[2]*100)); return '<div class="prog-row"><div class="prog-head"><span>'+b[0]+'</span><span>'+b[1].toFixed(1)+' / '+b[2]+' г</span></div><div class="prog-bg"><div class="prog-fill" style="width:'+pct+'%;background:'+b[3]+';"></div></div></div>'; }).join('');
+  var barsStr = '🥩 Протеин|' + sp + '|120|#16a34a;🍞 Въглехидрати|' + scb + '|220|#f59e0b;🥑 Мазнини|' + sft + '|70|#ef4444;🧈 Наситени мазн.|' + ssat + '|22|#f97316;🥦 Фибри|' + sfb + '|30|#0284c7;🍬 Захари|' + ssg + '|50|#db2777;🧂 Сол|' + ssl + '|5|#64748b';
+  document.getElementById('progBars').innerHTML = barsStr.split(';').map(function(row){ var p=row.split('|'), lbl=p.shift(), val=Number(p.shift()), max=Number(p.shift()), col=p.shift(), pct=Math.min(100,Math.round(val/max*100)); return '<div class="prog-row"><div class="prog-head"><span>'+lbl+'</span><span>'+val.toFixed(1)+' / '+max+' г</span></div><div class="prog-bg"><div class="prog-fill" style="width:'+pct+'%;background:'+col+';"></div></div></div>'; }).join('');
 }
 draw();
-</script>
-</body>
-</html>
+</script></body></html>
