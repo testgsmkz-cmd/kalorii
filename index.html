@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Калориен & Макро Асистент</title>
+<style>
+body { font-family: -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; padding: 18px; }
+.wrap { max-width: 1020px; margin: 0 auto; }
+.grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 18px; } @media (max-width: 768px) { .grid, .macros-bar, .row4 { grid-template-columns: 1fr 1fr !important; } .row2 { flex-direction: column; } }
+.box { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 18px; }
+.ai-box { background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%); border: 1px solid #c7d2fe; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: #dbeafe; padding: 14px; border-radius: 10px; margin-bottom: 10px; text-align: center; }
+.macros-bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; background: #fff; padding: 12px; border-radius: 10px; margin-bottom: 18px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.m-val { font-size: 16px; font-weight: bold; color: #0f172a; }
+.m-lbl { font-size: 11px; color: #64748b; }
+.num { font-size: 24px; font-weight: bold; color: #1d4ed8; }
+label { display: block; margin-top: 8px; font-size: 12px; font-weight: bold; color: #334155; }
+input, select, textarea, button { width: 100%; padding: 9px; margin-top: 4px; border-radius: 8px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 13px; font-family: inherit; }
+button { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; margin-top: 10px; }
+button.green { background: #16a34a; }
+button.purple { background: #7c3aed; }
+button.ai-btn { background: linear-gradient(90deg, #4f46e5, #7c3aed); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+td, th { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+.row2 { display: flex; gap: 10px; }
+.row2 > div { flex: 1; }
+.row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.preview { background: #f8fafc; border: 1px dashed #94a3b8; padding: 8px; border-radius: 8px; margin-top: 10px; text-align: center; font-weight: bold; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h2>🥗 AI Калориен & Нутриентен Асистент (HUAWEI + Groq AI)</h2>
+<div class="stats">
+  <div><div class="num" id="sIn">0</div>Приети ккал</div>
+  <div><div class="num" id="sBurn">0</div>Изгорени ккал</div>
+  <div><div class="num" id="sBal">0</div>Нетен баланс</div>
+</div>
+<div class="macros-bar">
+  <div><div class="m-val" id="tProt">0 г</div><div class="m-lbl">🥩 Протеини</div></div>
+  <div><div class="m-val" id="tCarbs">0 г</div><div class="m-lbl">🍞 Въглехидрати</div></div>
+  <div><div class="m-val" id="tFat">0 г</div><div class="m-lbl">🥑 Мазнини</div></div>
+  <div><div class="m-val" id="tSat">0 г</div><div class="m-lbl">🧈 Наситени мазн.</div></div>
+  <div><div class="m-val" id="tFib">0 г</div><div class="m-lbl">🥦 Фибри</div></div>
+  <div><div class="m-val" id="tSug">0 г</div><div class="m-lbl">🍬 Захари</div></div>
+  <div><div class="m-val" id="tSalt">0 г</div><div class="m-lbl">🧂 Сол</div></div>
+</div>
+<div class="box ai-box">
+  <h3>🤖 Опиши какво и колко грама изяде (AI Анализ)</h3>
+  <textarea id="aiPrompt" rows="2" placeholder="Напр: 250 г боб с кисело зеле, 1 малка филия хляб и 1 вафла Боровец"></textarea>
+  <div class="row2">
+    <div style="flex:2;"><button class="ai-btn" onclick="askGemini()">✨ Изчисли калории и нутриенти с AI</button></div>
+    <div style="flex:1;"><input type="password" id="apiKey" placeholder="Groq API ключ (gsk_...)" onchange="saveKey()"></div>
+  </div>
+  <div id="aiRes" style="margin-top:10px; font-size:13px; color:#312e81; font-weight:bold; line-height:1.4;"></div>
+</div>
+<div class="grid">
+  <div class="box">
+    <h3>🍲 Детайли на ястието / База / Грамаж</h3>
+    <div class="row2">
+      <div><label>Категория:</label><select id="catFilter" onchange="filterMeals()">
+        <option value="ALL">Всички ястия</option><option value="Готвено">🍲 Готвено</option><option value="Супи">🥣 Супи</option><option value="Скара">🥩 Скара</option><option value="Салати">🥗 Салати</option><option value="Закуски">🥐 Закуски</option><option value="Десерти">🍰 Десерти</option><option value="Алкохол">🍺 Алкохол</option><option value="Напитки">🧃 Напитки</option>
+      </select></div>
+      <div><label>Търсене:</label><input type="text" id="searchBox" placeholder="Търси..." onkeyup="filterMeals()"></div>
+    </div>
+    <select id="selMeal" onchange="pickMeal()"></select>
+    <div class="row2">
+      <div><label>Име:</label><input type="text" id="mName" placeholder="Име на ястието"></div>
+      <div><label>Базови ккал:</label><input type="number" id="mCal" placeholder="0" oninput="calcPreview()"></div>
+    </div>
+    <div class="row4">
+      <div><label>Протеин (г):</label><input type="number" id="mProt" value="0" step="any" oninput="calcPreview()"></div>
+      <div><label>Въглехидр. (г):</label><input type="number" id="mCarbs" value="0" step="any" oninput="calcPreview()"></div>
+      <div><label>Мазнини (г):</label><input type="number" id="mFat" value="0" step="any" oninput="calcPreview()"></div>
+      <div><label>Наситени (г):</label><input type="number" id="mSat" value="0" step="any" oninput="calcPreview()"></div>
+    </div>
+    <div class="row4">
+      <div><label>Фибри (г):</label><input type="number" id="mFib" value="0" step="any" oninput="calcPreview()"></div>
+      <div><label>Захари (г):</label><input type="number" id="mSug" value="0" step="any" oninput="calcPreview()"></div>
+      <div><label>Сол (г):</label><input type="number" id="mSalt" value="0" step="any" oninput="calcPreview()"></div>
+      <div><label>+ Мазнина:</label><select id="mOil" onchange="calcPreview()"><option value="0">0 ккал</option><option value="60">+1/2 с.л.</option><option value="120">+1 с.л.</option></select></div>
+    </div>
+    <div class="row2">
+      <div><label>Единица:</label><select id="mUnit" onchange="calcPreview()"><option value="portion">Брой порции</option><option value="grams100">Грамове (база 100г)</option><option value="grams350">Грамове (база 350г)</option></select></div>
+      <div><label>Количество / Грамове:</label><input type="number" id="mQty" value="1" step="any" oninput="calcPreview()"></div>
+    </div>
+    <div class="preview" id="calcPrev">Общо за добавяне: 0 ккал</div>
+    <div class="row2">
+      <button onclick="saveMeal()">+ Добави в дневника</button>
+      <button class="green" onclick="saveCustomToDb()">💾 Запази в моя списък</button>
+    </div>
+  </div>
+  <div class="box">
+    <h3>📱 Данни от HUAWEI Здраве</h3>
+    <input type="file" id="xmlIn" accept=".xml" onchange="readXml(this)">
+    <p id="msg" style="font-size:13px; color:#15803d; font-weight:bold;"></p>
+    <label>Ръчно изгорени калории:</label>
+    <input type="number" id="bIn" placeholder="450">
+    <button style="background:#475569;" onclick="saveBurn()">Запази изгорени</button>
+  </div>
+</div>
+<div class="box">
+  <h3>📋 Дневник за днес</h3>
+  <table><tbody id="tbl"></tbody></table>
+  <button style="background:#dc2626; width:auto;" onclick="resetAll()">Изчисти деня</button>
+</div>
+</div>
+<script>
+</script></body>
+</html>
